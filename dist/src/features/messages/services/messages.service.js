@@ -1,0 +1,57 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.MessagesService = void 0;
+const common_1 = require("@nestjs/common");
+const messages_repository_1 = require("../repositories/messages.repository");
+const messages_exception_1 = require("../exceptions/messages.exception");
+let MessagesService = class MessagesService {
+    messagesRepository;
+    constructor(messagesRepository) {
+        this.messagesRepository = messagesRepository;
+    }
+    find() {
+        return this.messagesRepository.find();
+    }
+    async findById(id) {
+        const message = await this.messagesRepository.findById(id);
+        if (!message)
+            throw new messages_exception_1.MessageNotFoundException();
+        return message;
+    }
+    async create(createMessageDto) {
+        const { content } = createMessageDto;
+        const message = await this.messagesRepository.findByContent(content, {
+            content: true,
+        });
+        if (message)
+            throw new messages_exception_1.MessageAlreadyExistsException();
+        return this.messagesRepository.create(createMessageDto);
+    }
+    async update(id, updateMessageDto) {
+        const message = await this.messagesRepository.findById(id, { id: true });
+        if (!message)
+            throw new messages_exception_1.MessageNotFoundException();
+        await this.messagesRepository.update(id, updateMessageDto);
+    }
+    async delete(id) {
+        const message = await this.messagesRepository.findById(id, { id: true });
+        if (!message)
+            throw new messages_exception_1.MessageNotFoundException();
+        await this.messagesRepository.delete(id);
+    }
+};
+exports.MessagesService = MessagesService;
+exports.MessagesService = MessagesService = __decorate([
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [messages_repository_1.MessagesRepository])
+], MessagesService);
+//# sourceMappingURL=messages.service.js.map

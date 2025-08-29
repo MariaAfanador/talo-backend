@@ -1,0 +1,5 @@
+up:
+	docker compose -f docker-compose.yml up --no-build
+
+down:
+	docker compose down -v
